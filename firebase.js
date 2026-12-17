@@ -3,13 +3,14 @@ import { getAuth } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "a221d.firebaseapp.com",
-  databaseURL: "https://a221d-default-rtdb.firebaseio.com",
-  projectId: "a221d",
-  storageBucket: "a221d.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCW80r-P0kpWQC87f-tYpTr0jfvL9hdSSU",
+  authDomain: "takele-wagaw-group-chat-a221d.firebaseapp.com",
+  databaseURL: "https://takele-wagaw-group-chat-a221d-default-rtdb.firebaseio.com",
+  projectId: "takele-wagaw-group-chat-a221d",
+  storageBucket: "takele-wagaw-group-chat-a221d.firebasestorage.app",
+  messagingSenderId: "719216216240",
+  appId: "1:719216216240:web:21aab161d3628be47c9375",
+  measurementId: "G-8JR22CS1D7"
 };
 
 const app = initializeApp(firebaseConfig);
