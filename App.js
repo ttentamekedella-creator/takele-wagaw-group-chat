@@ -4,15 +4,17 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  StatusBar
+  StatusBar,
+  SafeAreaView
 } from 'react-native';
 
 export default function App() {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <StatusBar backgroundColor="#0756A5" barStyle="light-content" />
 
       <View style={styles.header}>
+        <Text style={styles.logo}>TW</Text>
         <Text style={styles.title}>Takele Wagaw</Text>
         <Text style={styles.subtitle}>GROUP CHAT</Text>
       </View>
@@ -38,7 +40,7 @@ export default function App() {
       <Text style={styles.footer}>
         Together We Are One Family
       </Text>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -51,13 +53,23 @@ const styles = StyleSheet.create({
     padding: 25,
   },
   header: {
-    marginTop: 100,
+    marginTop: 60,
     alignItems: 'center',
+  },
+  logo: {
+    fontSize: 42,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    backgroundColor: '#0756A5',
+    padding: 20,
+    borderRadius: 50,
+    overflow: 'hidden',
   },
   title: {
     fontSize: 30,
     fontWeight: 'bold',
     color: '#0756A5',
+    marginTop: 15,
   },
   subtitle: {
     fontSize: 20,
