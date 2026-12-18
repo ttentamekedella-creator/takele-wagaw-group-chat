@@ -1,24 +1,153 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  Alert,
-  ScrollView
+  View, Text, TextInput, TouchableOpacity,
+  StyleSheet, SafeAreaView, StatusBar,
+  Alert, ScrollView, KeyboardAvoidingView,
+  Platform
 } from 'react-native';
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+  updateProfile
+} from 'firebase/auth';
+
+import {
+  ref, push, onValue
+} from 'firebase/database';
+
+import { auth, database } from './firebase';
 
 export default function App() {
   const [page, setPage] = useState('welcome');
+  const [user, setUser] = useState(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setPage(currentUser ? 'chat' : 'welcome');
+    });
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const messagesRef = ref(database, 'messages');
+
+    const unsubscribe = onValue(messagesRef, (snapshot) => {
+      const data = snapshot.val();
+
+      const list = data
+        ? Object.keys(data).map(key => ({
+            id: key,
+            ...data[key]
+          }))
+        : [];
+
+      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      setMessages(list);
+    });
+
+    return unsubscribe;
+  }, [user]);
+
+  const register = async () => {
+    if (!name.trim() || !email.trim() || !password) {
+      Alert.alert('Error', 'Please fill all fields.');
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name.trim()
+      });
+
+      Alert.alert('Success', 'Account created successfully!');
+    } catch (error) {
+      Alert.alert('Registration Error', error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const login = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert('Error', 'Enter email and password.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+    } catch (error) {
+      Alert.alert('Login Error', error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!message.trim() || !user) return;
+
+    try {
+      await push(ref(database, 'messages'), {
+        name: user.displayName || user.email,
+        email: user.email,
+        text: message.trim(),
+        createdAt: Date.now()
+      });
+
+      setMessage('');
+    } catch (error) {
+      Alert.alert('Error', error.message);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await signOut(auth);
+      setEmail('');
+      setPassword('');
+    } catch (error) {
+      Alert.alert('Error', error.message);
+    }
+  };
 
   const Button = ({ title, onPress }) => (
-    <TouchableOpacity style={styles.button} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.button}
+      onPress={onPress}
+      disabled={loading}
+    >
       <Text style={styles.buttonText}>{title}</Text>
     </TouchableOpacity>
   );
@@ -26,76 +155,150 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar backgroundColor="#0756A5" barStyle="light-content" />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.logo}>TW</Text>
-        <Text style={styles.title}>Takele Wagaw</Text>
-        <Text style={styles.subtitle}>GROUP CHAT</Text>
 
-        {page === 'welcome' && (
-          <>
-            <Text style={styles.heading}>Welcome!</Text>
-            <Text style={styles.info}>
-              Connect with friends and your community.
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+
+        {page !== 'chat' && (
+          <ScrollView contentContainerStyle={styles.content}>
+            <Text style={styles.logo}>TW</Text>
+            <Text style={styles.title}>Takele Wagaw</Text>
+            <Text style={styles.subtitle}>GROUP CHAT</Text>
+
+            {page === 'welcome' && (
+              <>
+                <Text style={styles.heading}>Welcome!</Text>
+                <Text style={styles.info}>
+                  Connect with friends and your community.
+                </Text>
+                <Button title="LOGIN" onPress={() => setPage('login')} />
+                <Button title="CREATE ACCOUNT" onPress={() => setPage('register')} />
+              </>
+            )}
+
+            {page === 'login' && (
+              <>
+                <Text style={styles.heading}>Login</Text>
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email address"
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                />
+
+                <Button
+                  title={loading ? 'PLEASE WAIT...' : 'LOGIN'}
+                  onPress={login}
+                />
+                <Button title="BACK" onPress={() => setPage('welcome')} />
+              </>
+            )}
+
+            {page === 'register' && (
+              <>
+                <Text style={styles.heading}>Create Account</Text>
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Full name"
+                  value={name}
+                  onChangeText={setName}
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email address"
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password (minimum 6 characters)"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                />
+
+                <Button
+                  title={loading ? 'PLEASE WAIT...' : 'REGISTER'}
+                  onPress={register}
+                />
+
+                <Button title="BACK" onPress={() => setPage('welcome')} />
+              </>
+            )}
+          </ScrollView>
+        )}
+
+        {page === 'chat' && (
+          <View style={styles.chatContainer}>
+            <View style={styles.header}>
+              <View>
+                <Text style={styles.headerTitle}>Takele Wagaw</Text>
+                <Text style={styles.headerSub}>GROUP CHAT</Text>
+              </View>
+
+              <TouchableOpacity onPress={logout}>
+                <Text style={styles.logout}>LOGOUT</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.welcomeUser}>
+              Welcome, {user?.displayName || user?.email}
             </Text>
-            <Button title="LOGIN" onPress={() => setPage('login')} />
-            <Button title="CREATE ACCOUNT" onPress={() => setPage('register')} />
-          </>
+
+            <ScrollView
+              style={styles.messageList}
+              contentContainerStyle={{ padding: 12 }}
+            >
+              {messages.map(item => (
+                <View key={item.id} style={styles.messageBox}>
+                  <Text style={styles.messageName}>{item.name}</Text>
+                  <Text style={styles.messageText}>{item.text}</Text>
+                </View>
+              ))}
+
+              {messages.length === 0 && (
+                <Text style={styles.info}>No messages yet. Say hello!</Text>
+              )}
+            </ScrollView>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.chatInput}
+                placeholder="Write a message..."
+                value={message}
+                onChangeText={setMessage}
+                multiline
+              />
+
+              <TouchableOpacity
+                style={styles.sendButton}
+                onPress={sendMessage}
+              >
+                <Text style={styles.sendText}>SEND</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         )}
 
-        {page === 'login' && (
-          <>
-            <Text style={styles.heading}>Login</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Email address"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-            />
-            <Button title="LOGIN" onPress={() =>
-              Alert.alert('Notice', 'Firebase authentication will be connected next.')
-            } />
-            <Button title="BACK" onPress={() => setPage('welcome')} />
-          </>
-        )}
-
-        {page === 'register' && (
-          <>
-            <Text style={styles.heading}>Create Account</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Full name"
-              value={name}
-              onChangeText={setName}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Email address"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-            />
-            <Button title="REGISTER" onPress={() =>
-              Alert.alert('Notice', 'Firebase registration will be connected next.')
-            } />
-            <Button title="BACK" onPress={() => setPage('welcome')} />
-          </>
-        )}
-      </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -165,5 +368,74 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center'
+  },
+  chatContainer: {
+    flex: 1
+  },
+  header: {
+    backgroundColor: '#0756A5',
+    padding: 18,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center'
+  },
+  headerTitle: {
+    color: 'white',
+    fontSize: 21,
+    fontWeight: 'bold'
+  },
+  headerSub: {
+    color: 'white',
+    fontSize: 13
+  },
+  logout: {
+    color: 'white',
+    fontWeight: 'bold'
+  },
+  welcomeUser: {
+    padding: 12,
+    color: '#0756A5',
+    fontWeight: 'bold'
+  },
+  messageList: {
+    flex: 1
+  },
+  messageBox: {
+    backgroundColor: 'white',
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 10
+  },
+  messageName: {
+    color: '#0756A5',
+    fontWeight: 'bold',
+    marginBottom: 5
+  },
+  messageText: {
+    color: '#222',
+    fontSize: 16
+  },
+  inputRow: {
+    flexDirection: 'row',
+    padding: 10,
+    backgroundColor: 'white',
+    alignItems: 'center'
+  },
+  chatInput: {
+    flex: 1,
+    backgroundColor: '#F2F7FC',
+    padding: 12,
+    borderRadius: 10,
+    maxHeight: 100
+  },
+  sendButton: {
+    backgroundColor: '#0756A5',
+    padding: 14,
+    borderRadius: 10,
+    marginLeft: 8
+  },
+  sendText: {
+    color: 'white',
+    fontWeight: 'bold'
   }
 });
