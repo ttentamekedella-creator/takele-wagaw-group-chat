@@ -1,10 +1,6 @@
-
 # Takele Wagaw Group Chat
 
 Welcome to Takele Wagaw Group Chat!
-
-## About
-Takele Wagaw Group Chat is an online community application designed to connect people through public group conversations.
 
 ## Features
 - User Registration
@@ -12,23 +8,16 @@ Takele Wagaw Group Chat is an online community application designed to connect p
 - Public Group Chat
 - Real-time Messaging
 - Admin Dashboard
-- English and Amharic Support
-- Blue and White Design
-
-## Administrator
-Takele Wagaw
+- Amharic and English Support
 
 ## Technology
 - React Native
 - Expo
-- Firebase
-- Android
+- Firebase Authentication
+- Firebase Realtime Database
 
-## Android APK
-The Android application will be built using Expo EAS.
-
-## Developer
+## Administrator
 Takele Wagaw
 
-## License
-MIT License
+## Version
+1.0.0
