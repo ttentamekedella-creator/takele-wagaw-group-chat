@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Takele Wagaw Group Chat",
+    "slug": "takele-wagaw-group-chat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.takelewagaw.groupchat",
+      "versionCode": 1
+    }
+  }
+}
