@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Takele Wagaw Group Chat",
+    "slug": "takele-wagaw-group-chat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/twlogo.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": [
+      "android"
+    ],
+    "splash": {
+      "image": "./assets/twlogo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0756A8"
+    },
+    "android": {
+      "package": "com.takelewagaw.groupchat",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/twlogo.png",
+        "backgroundColor": "#0755D9"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VIDEO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Takele Wagaw Group Chat to access your photos.",
+          "cameraPermission": "Allow Takele Wagaw Group Chat to use your camera.",
+          "microphonePermission": "Allow Takele Wagaw Group Chat to record audio."
+        }
+      ]
+    ]
+  }
+}
