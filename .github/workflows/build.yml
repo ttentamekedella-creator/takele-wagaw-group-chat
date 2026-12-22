@@ -14,7 +14,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.13.0
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,15 +27,19 @@ jobs:
         run: |
           pwd
           ls -la
-          ls -la assets || true
+          ls -la assets
           test -f package.json
           test -f app.json
           test -f App.js
-          test -f assets/icon.png
+          test -f firebase.js
+          test -f assets/twlogo.png
           echo "All required files found!"
 
       - name: Install dependencies
         run: npm install
+
+      - name: Check Expo configuration
+        run: npx expo config --type public
 
       - name: Expo prebuild
         run: npx expo prebuild --platform android --clean
@@ -50,3 +55,4 @@ jobs:
         with:
           name: Takele-Wagaw-Group-Chat-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
